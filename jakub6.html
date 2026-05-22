@@ -1,0 +1,329 @@
+import { useState } from "react";
+import { CheckCircle } from "lucide-react";
+
+export default function ContactForm() {
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    queryType: "",
+    message: "",
+    consent: false,
+  });
+
+  const [errors, setErrors] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+
+  const validate = () => {
+    const newErrors = {};
+
+    if (!formData.firstName.trim()) {
+      newErrors.firstName = "This field is required";
+    }
+
+    if (!formData.lastName.trim()) {
+      newErrors.lastName = "This field is required";
+    }
+
+    if (!formData.email.trim()) {
+      newErrors.email = "Please enter a valid email address";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = "Please enter a valid email address";
+    }
+
+    if (!formData.queryType) {
+      newErrors.queryType = "Please select a query type";
+    }
+
+    if (!formData.message.trim()) {
+      newErrors.message = "This field is required";
+    }
+
+    if (!formData.consent) {
+      newErrors.consent =
+        "To submit this form, please consent to being contacted";
+    }
+
+    return newErrors;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const validationErrors = validate();
+
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      setSubmitted(false);
+      return;
+    }
+
+    setErrors({});
+    setSubmitted(true);
+
+    setFormData({
+      firstName: "",
+      lastName: "",
+      email: "",
+      queryType: "",
+      message: "",
+      consent: false,
+    });
+  };
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+  };
+
+  return (
+    <div className="min-h-screen bg-[#e0f1e8] px-4 py-16 font-sans">
+      <div className="mx-auto max-w-3xl">
+        {submitted && (
+          <div
+            role="alert"
+            aria-live="assertive"
+            className="mb-6 flex items-start gap-4 rounded-2xl bg-[#2a4244] p-5 text-white shadow-xl"
+          >
+            <CheckCircle className="mt-0.5 h-6 w-6 text-[#0c7d69]" />
+
+            <div>
+              <h2 className="mb-1 text-lg font-bold">
+                Message Sent!
+              </h2>
+
+              <p className="text-sm text-slate-200">
+                Thanks for completing the form. We’ll be in touch soon!
+              </p>
+            </div>
+          </div>
+        )}
+
+        <div className="rounded-3xl bg-white p-8 shadow-2xl md:p-10">
+          <h1 className="mb-8 text-4xl font-bold text-[#2a4244]">
+            Contact Us
+          </h1>
+
+          <form onSubmit={handleSubmit} noValidate className="space-y-6">
+            <div className="grid gap-6 md:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="firstName"
+                  className="mb-2 block text-sm font-medium text-[#2a4244]"
+                >
+                  First Name <span className="text-[#0c7d69]">*</span>
+                </label>
+
+                <input
+                  id="firstName"
+                  name="firstName"
+                  type="text"
+                  value={formData.firstName}
+                  onChange={handleChange}
+                  aria-invalid={!!errors.firstName}
+                  aria-describedby={
+                    errors.firstName ? "firstName-error" : undefined
+                  }
+                  className={`w-full rounded-xl border px-4 py-3 text-[#2a4244] outline-none transition-all duration-200 focus:border-[#0c7d69] focus:ring-2 focus:ring-[#0c7d69]/30 ${
+                    errors.firstName
+                      ? "border-red-500"
+                      : "border-slate-300 hover:border-[#0c7d69]"
+                  }`}
+                />
+
+                {errors.firstName && (
+                  <p
+                    id="firstName-error"
+                    role="alert"
+                    className="mt-2 text-sm text-red-600"
+                  >
+                    {errors.firstName}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="lastName"
+                  className="mb-2 block text-sm font-medium text-[#2a4244]"
+                >
+                  Last Name <span className="text-[#0c7d69]">*</span>
+                </label>
+
+                <input
+                  id="lastName"
+                  name="lastName"
+                  type="text"
+                  value={formData.lastName}
+                  onChange={handleChange}
+                  aria-invalid={!!errors.lastName}
+                  aria-describedby={
+                    errors.lastName ? "lastName-error" : undefined
+                  }
+                  className={`w-full rounded-xl border px-4 py-3 text-[#2a4244] outline-none transition-all duration-200 focus:border-[#0c7d69] focus:ring-2 focus:ring-[#0c7d69]/30 ${
+                    errors.lastName
+                      ? "border-red-500"
+                      : "border-slate-300 hover:border-[#0c7d69]"
+                  }`}
+                />
+
+                {errors.lastName && (
+                  <p
+                    id="lastName-error"
+                    role="alert"
+                    className="mt-2 text-sm text-red-600"
+                  >
+                    {errors.lastName}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-2 block text-sm font-medium text-[#2a4244]"
+              >
+                Email Address <span className="text-[#0c7d69]">*</span>
+              </label>
+
+              <input
+                id="email"
+                name="email"
+                type="email"
+                value={formData.email}
+                onChange={handleChange}
+                aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? "email-error" : undefined}
+                className={`w-full rounded-xl border px-4 py-3 text-[#2a4244] outline-none transition-all duration-200 focus:border-[#0c7d69] focus:ring-2 focus:ring-[#0c7d69]/30 ${
+                  errors.email
+                    ? "border-red-500"
+                    : "border-slate-300 hover:border-[#0c7d69]"
+                }`}
+              />
+
+              {errors.email && (
+                <p
+                  id="email-error"
+                  role="alert"
+                  className="mt-2 text-sm text-red-600"
+                >
+                  {errors.email}
+                </p>
+              )}
+            </div>
+
+            <fieldset>
+              <legend className="mb-4 text-sm font-medium text-[#2a4244]">
+                Query Type <span className="text-[#0c7d69]">*</span>
+              </legend>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                {["General Enquiry", "Support Request"].map((option) => (
+                  <label
+                    key={option}
+                    className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-4 transition-all duration-200 ${
+                      formData.queryType === option
+                        ? "border-[#0c7d69] bg-[#e0f1e8]"
+                        : "border-slate-300 hover:border-[#0c7d69]"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="queryType"
+                      value={option}
+                      checked={formData.queryType === option}
+                      onChange={handleChange}
+                      className="h-5 w-5 accent-[#0c7d69]"
+                    />
+
+                    <span className="text-sm font-medium text-[#2a4244]">
+                      {option}
+                    </span>
+                  </label>
+                ))}
+              </div>
+
+              {errors.queryType && (
+                <p role="alert" className="mt-2 text-sm text-red-600">
+                  {errors.queryType}
+                </p>
+              )}
+            </fieldset>
+
+            <div>
+              <label
+                htmlFor="message"
+                className="mb-2 block text-sm font-medium text-[#2a4244]"
+              >
+                Message <span className="text-[#0c7d69]">*</span>
+              </label>
+
+              <textarea
+                id="message"
+                name="message"
+                rows={6}
+                value={formData.message}
+                onChange={handleChange}
+                aria-invalid={!!errors.message}
+                aria-describedby={
+                  errors.message ? "message-error" : undefined
+                }
+                className={`w-full resize-none rounded-xl border px-4 py-3 text-[#2a4244] outline-none transition-all duration-200 focus:border-[#0c7d69] focus:ring-2 focus:ring-[#0c7d69]/30 ${
+                  errors.message
+                    ? "border-red-500"
+                    : "border-slate-300 hover:border-[#0c7d69]"
+                }`}
+              />
+
+              {errors.message && (
+                <p
+                  id="message-error"
+                  role="alert"
+                  className="mt-2 text-sm text-red-600"
+                >
+                  {errors.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label className="flex cursor-pointer items-start gap-4">
+                <input
+                  type="checkbox"
+                  name="consent"
+                  checked={formData.consent}
+                  onChange={handleChange}
+                  aria-invalid={!!errors.consent}
+                  className="mt-1 h-5 w-5 rounded accent-[#0c7d69]"
+                />
+
+                <span className="text-sm text-[#2a4244]">
+                  I consent to being contacted by the team
+                  <span className="ml-1 text-[#0c7d69]">*</span>
+                </span>
+              </label>
+
+              {errors.consent && (
+                <p role="alert" className="mt-2 text-sm text-red-600">
+                  {errors.consent}
+                </p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-[#0c7d69] px-6 py-4 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#0a6657] focus:outline-none focus:ring-2 focus:ring-[#0c7d69] focus:ring-offset-4"
+            >
+              Submit
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
